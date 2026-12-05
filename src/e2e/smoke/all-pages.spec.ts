@@ -34,8 +34,6 @@ for (const page of pages) {
           !e.includes('adsense') &&
           !e.includes('adsbygoogle') &&
           !e.includes('_vercel/speed-insights') &&
-          !e.includes('posthog') &&
-          !e.includes('/phog/') &&
           !e.includes('connect.facebook.net') &&
           !e.includes('fbevents.js') &&
           !e.includes('facebook.com') &&

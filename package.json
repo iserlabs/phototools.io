@@ -50,7 +50,6 @@
     "next": "^16.4.3",
     "next-intl": "^4.11.1",
     "pako": "^2.1.0",
-    "posthog-js": "^1.372.10",
     "react": "^19.2.6",
     "react-advanced-cropper": "^0.20.1",
     "react-dom": "^19.2.6",

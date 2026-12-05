@@ -1,10 +1,9 @@
-import { trackPostHog } from './providers/posthog'
 import { trackGA4 } from './providers/ga4'
 import { trackMeta, trackMetaCustom, isMetaReady } from './providers/meta'
 import { debugLog } from './debug'
 import {
   META_EVENT_MAP,
-  POSTHOG_ONLY_EVENTS,
+  GA4_EXCLUDED_EVENTS,
   type GlobalProperties,
   type ToolInteractionEvent,
   type LearnPanelSectionViewEvent,
@@ -47,12 +46,10 @@ export function setGlobalProperties(props: GlobalProperties): void {
 
 export function dispatch(eventName: string, properties: Record<string, unknown>): void {
   const enriched = { ...globalProps, ...properties }
-  const isPostHogOnly = POSTHOG_ONLY_EVENTS.has(eventName as AnalyticsEvent['name'])
+  const sendToGA4 = !GA4_EXCLUDED_EVENTS.has(eventName as AnalyticsEvent['name'])
   const metaMapping = META_EVENT_MAP[eventName as AnalyticsEvent['name']]
 
-  trackPostHog(eventName, enriched)
-
-  if (!isPostHogOnly) {
+  if (sendToGA4) {
     trackGA4(eventName, enriched)
   }
 
@@ -66,8 +63,7 @@ export function dispatch(eventName: string, properties: Record<string, unknown>)
   }
 
   debugLog(eventName, enriched, {
-    posthog: true,
-    ga4: !isPostHogOnly,
+    ga4: sendToGA4,
     meta: Boolean(metaMapping && isMetaReady()),
   })
 }

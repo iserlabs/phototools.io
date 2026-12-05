@@ -187,7 +187,9 @@ export const META_EVENT_MAP: Partial<Record<AnalyticsEvent['name'], { type: 'sta
   challenge_complete: { type: 'custom', fbqName: 'ChallengeCompleted' },
 }
 
-export const POSTHOG_ONLY_EVENTS: Set<AnalyticsEvent['name']> = new Set([
+// Low-value UI events kept out of GA4. They reach no provider now; the track
+// calls stay so a future provider can pick them up without touching callers.
+export const GA4_EXCLUDED_EVENTS: Set<AnalyticsEvent['name']> = new Set([
   'theme_toggle',
   'mobile_menu_toggle',
   'mobile_controls_toggle',

@@ -25,7 +25,7 @@ Sentry.init({
   tracesSampleRate:
     process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' ? 0.1 : 0.01,
 
-  // Session replay disabled — PostHog covers this (5K/month free)
+  // Session replay disabled
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 0,
 

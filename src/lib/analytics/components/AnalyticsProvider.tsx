@@ -9,7 +9,6 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 const GTAG_INIT_SNIPPET = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-B0QND42GRG');`
 import { Analytics } from '@vercel/analytics/next'
 import { getToolBySlug } from '@/lib/data/tools'
-import { initPostHog, upgradePostHog, downgradePostHog } from '../providers/posthog'
 import { updateGA4Consent, trackGA4PageView } from '../providers/ga4'
 import { initMeta, setMetaEnabled, getMetaPixelId, trackMeta } from '../providers/meta'
 import { getConsentState, onConsentChange, getDevConsentOverride } from '../consent'
@@ -76,8 +75,6 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
     if (!enabled || initializedRef.current) return
     initializedRef.current = true
 
-    initPostHog()
-
     const devOverride = getDevConsentOverride()
     if (devOverride) {
       applyConsent(devOverride)
@@ -116,15 +113,8 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
   }, [enabled])
 
   function applyConsent(state: ConsentState) {
-    if (state.analytics) {
-      upgradePostHog()
-      updateGA4Consent('analytics', true)
-      setAnalyticsConsent(true)
-    } else {
-      downgradePostHog()
-      updateGA4Consent('analytics', false)
-      setAnalyticsConsent(false)
-    }
+    updateGA4Consent('analytics', state.analytics)
+    setAnalyticsConsent(state.analytics)
 
     if (state.marketing) {
       updateGA4Consent('marketing', true)

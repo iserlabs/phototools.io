@@ -182,7 +182,7 @@ describe('IGNORE_SENTRY_ERRORS', () => {
       // and look-alike hosts can't borrow the suffix.
       ['failed fetch to our own origin', 'TypeError', 'Failed to fetch (www.phototools.io)'],
       ['failed fetch to our own API, WebKit wording', 'TypeError', 'Load failed (www.phototools.io)'],
-      ['failed fetch to PostHog', 'TypeError', 'Failed to fetch (us.i.posthog.com)'],
+      ['failed fetch to another vendor', 'TypeError', 'Failed to fetch (www.facebook.com)'],
       ['look-alike host prefix', 'TypeError', 'Failed to fetch (notgoogle-analytics.com)'],
       ['look-alike host suffix', 'TypeError', 'Failed to fetch (www.google-analytics.com.example.net)'],
       ['bare WebKit network failure', 'TypeError', 'Load failed'],

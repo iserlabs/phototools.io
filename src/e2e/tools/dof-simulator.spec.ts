@@ -14,7 +14,7 @@ const sidebar = (page: Page) => page.locator('aside').first()
 // Known-benign console noise, copied from src/e2e/smoke/all-pages.spec.ts so
 // this spec's console-clean assertions agree with the house filter.
 const BENIGN_CONSOLE =
-  /favicon|the server responded with a status of 404|cookieyes|adsense|adsbygoogle|_vercel\/speed-insights|posthog|\/phog\/|connect\.facebook\.net|fbevents\.js|facebook\.com|sentry|monitoring/
+  /favicon|the server responded with a status of 404|cookieyes|adsense|adsbygoogle|_vercel\/speed-insights|connect\.facebook\.net|fbevents\.js|facebook\.com|sentry|monitoring/
 
 /**
  * WebGL canvases render into a browser compositor layer that Playwright's own
