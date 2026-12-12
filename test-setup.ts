@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // jsdom doesn't implement HTMLCanvasElement.getContext(). Tests for canvas-
 // rendering components (Heatmap, FocalLength, GpsMap) attempt to call it and
