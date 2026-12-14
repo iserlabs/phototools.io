@@ -61,8 +61,10 @@ jobs:
           mkdir -p .autofix
           echo "agent-error" > .autofix/fail-reason
           cp managed/autofix-check.mjs managed/autofix-prove.mjs managed/autofix-loop.mjs "$RUNNER_TEMP/"
+          cp managed/autofix-blocked.mjs "$RUNNER_TEMP/"
           # The agent's own advisory prove tool (fast: no build). Exact command for the allowlist.
           cp managed/autofix-check.mjs managed/autofix-prove.mjs .autofix/
+          cp managed/autofix-blocked.mjs .autofix/
           echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           # A corepack cache outside the runner's (later 0700) home that the sandbox user can read.
           sudo install -d -o "$(id -un)" -m 0755 /opt/corepack
@@ -90,7 +92,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           # No dependency caching here. The sandbox user owns node_modules (hardlinked into the
           # store), and a store saved after the agent touched it would reach other workflows.
 
@@ -148,7 +150,7 @@ jobs:
           find . -mindepth 1 -maxdepth 1 ! -name .autofix -exec sudo chown -R autofix: {} +
           sudo chown -R "$(id -un)": .autofix
           chmod 0755 .autofix
-          chmod 0444 .autofix/prove.sh .autofix/autofix-prove.mjs .autofix/autofix-check.mjs .autofix/signatures.json
+          chmod 0444 .autofix/prove.sh .autofix/autofix-prove.mjs .autofix/autofix-check.mjs .autofix/autofix-blocked.mjs .autofix/signatures.json
           chmod 1777 "$GITHUB_WORKSPACE"
           if [ -d "$COREPACK_HOME" ]; then chmod -R a+rX "$COREPACK_HOME"; fi
           # Guards: the sandbox must not reach the event payload (it holds the run token) or
@@ -303,6 +305,7 @@ jobs:
       - name: Copy the checkers out before anything else
         run: |
           cp managed/autofix-check.mjs managed/autofix-prove.mjs "$RUNNER_TEMP/"
+          cp managed/autofix-blocked.mjs "$RUNNER_TEMP/"
           echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           sudo install -d -o "$(id -un)" -m 0755 /opt/corepack
           echo "COREPACK_HOME=/opt/corepack" >> "$GITHUB_ENV"
@@ -343,7 +346,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           # No dependency caching here. The sandbox user owns node_modules (hardlinked into the
           # store), and a store saved after the agent touched it would reach other workflows.
 
@@ -372,7 +375,7 @@ jobs:
           sudo useradd --create-home --shell /bin/bash autofix
           cp -a .git "$RUNNER_TEMP/git.trusted"
           sudo install -d -o root -g root -m 0755 /opt/autofix
-          sudo install -m 0444 -o root -g root "$RUNNER_TEMP/autofix-prove.mjs" "$RUNNER_TEMP/autofix-check.mjs" "$RUNNER_TEMP/signatures.json" /opt/autofix/
+          sudo install -m 0444 -o root -g root "$RUNNER_TEMP/autofix-prove.mjs" "$RUNNER_TEMP/autofix-check.mjs" "$RUNNER_TEMP/autofix-blocked.mjs" "$RUNNER_TEMP/signatures.json" /opt/autofix/
           chmod 0700 "$HOME" "$RUNNER_TEMP"
           sudo mkdir -p /srv/autofix-tree
           sudo mount --bind "$GITHUB_WORKSPACE" /srv/autofix-tree
@@ -519,6 +522,7 @@ jobs:
           cd "$RUNNER_TEMP/push"
           git clone --depth 50 --branch main "https://x-access-token:${APP_TOKEN}@github.com/${REPO}.git" .
           cp managed/autofix-check.mjs "$RUNNER_TEMP/autofix-check.mjs"
+          cp managed/autofix-blocked.mjs "$RUNNER_TEMP/autofix-blocked.mjs"
           BASE=$(git rev-parse HEAD)
           cp scripts/ci/vercel-ignore.sh "$RUNNER_TEMP/vercel-ignore.sh" 2>/dev/null || true
 

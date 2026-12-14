@@ -7,6 +7,8 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+// Static import: a missing fence file is a load error, so the checker fails closed.
+import { REPO_BLOCKED } from "./autofix-blocked.mjs";
 
 export const DIFF_CEILING = 200;
 
@@ -30,6 +32,37 @@ export const BLOCKED = [
   /(^|\/)next\.config\.(js|mjs|ts|mts)$/,
   /(^|\/)astro\.config\.(js|mjs|ts|mts)$/,
 ];
+
+/**
+ * Per-repo fence entry grammar: repo-relative, no leading `/`, segments of
+ * `[A-Za-z0-9._@()[\]+-]` joined by single `/`, no `.` or `..` segment, optional trailing `/`.
+ * A trailing `/` is a folder prefix; otherwise the entry is an exact file.
+ */
+export const FENCE_ENTRY =
+  /^(?!\.{1,2}(?:\/|$))[A-Za-z0-9._@()[\]+-]+(?:\/(?!\.{1,2}(?:\/|$))[A-Za-z0-9._@()[\]+-]+)*\/?$/;
+
+/** One `fence entry invalid: <entry>` per entry that breaks the grammar. */
+export function fenceProblems(list) {
+  return list
+    .filter((e) => typeof e !== "string" || !FENCE_ENTRY.test(e))
+    .map((e) => `fence entry invalid: ${JSON.stringify(e)}`);
+}
+
+/**
+ * The fence entry a path falls under, or null. A folder entry matches by prefix, a file entry
+ * by equality. A status path ending in `/` (collapsed untracked folder) matches any entry
+ * inside it.
+ */
+export function fenceHit(path, list) {
+  for (const entry of list) {
+    if (typeof entry !== "string" || !FENCE_ENTRY.test(entry)) continue;
+    if (entry.endsWith("/") ? path.startsWith(entry) : path === entry) {
+      return entry;
+    }
+    if (path.endsWith("/") && entry.startsWith(path)) return entry;
+  }
+  return null;
+}
 
 /** Human-readable label per BLOCKED entry, same order — the prompt's rule 2 must mention each. */
 export const BLOCKED_LABELS = [
@@ -237,14 +270,19 @@ function hasEmptyCatch(added) {
   return EMPTY_CATCH_PATTERNS.some((re) => re.test(text));
 }
 
-export function checkChanges({ status, diff }) {
-  const reasons = [];
+export function checkChanges({ status, diff }, opts = {}) {
+  const repoBlocked = opts.repoBlocked ?? REPO_BLOCKED;
+  const reasons = [...fenceProblems(repoBlocked)];
   const entries = statusEntries(status);
   const files = entries.map((e) => e.path);
   for (const { path, removed: isRemoved } of entries) {
     const hit = BLOCKED.find((re) => re.test(path));
     if (hit) {
       reasons.push(`blocked path: ${path} (${hit.source})`);
+    }
+    const fenced = fenceHit(path, repoBlocked);
+    if (fenced) {
+      reasons.push(`blocked path: ${path} (repo fence: ${fenced})`);
     }
     if (isRemoved && DELETED_ERROR_REPORTING_FILE.test(path)) {
       reasons.push(`removed error reporting: ${path} deleted`);

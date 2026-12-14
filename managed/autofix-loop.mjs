@@ -307,9 +307,11 @@ if (isEntryModule()) {
   const TRUSTED = [
     `${T}/autofix-prove.mjs`,
     `${T}/autofix-check.mjs`,
+    `${T}/autofix-blocked.mjs`,
     ".autofix/prove.sh",
     ".autofix/autofix-prove.mjs",
     ".autofix/autofix-check.mjs",
+    ".autofix/autofix-blocked.mjs",
     ".autofix/signatures.json",
   ];
   const hashOf = (p) => {
