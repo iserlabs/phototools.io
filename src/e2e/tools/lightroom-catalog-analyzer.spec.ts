@@ -187,7 +187,8 @@ test.describe('Lightroom Catalog Analyzer — demo flow', () => {
     await expect(page.locator(SEC('overview')).first()).toBeVisible({ timeout: DEMO_TIMEOUT })
     await expect(page.getByText(/^Date 2024-01-01 – 2024-12-31$/).first())
       .toBeAttached({ timeout: 10_000 })
-    await page.getByRole('button', { name: /^Reset$/ }).first().click({ force: true })
+    // No `force`: the sections above are still rendering, so a forced click can miss the moving button.
+    await page.getByRole('button', { name: /^Reset$/ }).first().click()
 
     await expect(async () => {
       const url = page.url()
