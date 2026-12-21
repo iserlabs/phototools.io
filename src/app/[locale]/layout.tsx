@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { ViewTransition } from 'react'
 import Script from 'next/script'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { setRequestLocale, getMessages, getTranslations } from 'next-intl/server'
@@ -8,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { AnalyticsProvider } from '@/lib/analytics/components/AnalyticsProvider'
 import { Noto_Sans_JP, Noto_Sans_Bengali } from 'next/font/google'
 import { ThemeProvider } from '@/components/layout/ThemeProvider'
+import { PageTransition } from '@/components/layout/PageTransition'
 import { JsonLd } from '@/components/shared/JsonLd'
 import { AdScripts } from '@/components/shared/AdScripts'
 import { routing, localeOpenGraph } from '@/lib/i18n/routing'
@@ -125,7 +125,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <AnalyticsProvider>
           <JsonLd />
           <ThemeProvider hasGuides={hasVisibleGuides()}>
-            <ViewTransition>
+            <PageTransition>
               <div
                 id="main-content"
                 /* Focusable target so the skip link moves focus, not just the scroll. */
@@ -138,7 +138,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               >
                 {children}
               </div>
-            </ViewTransition>
+            </PageTransition>
           </ThemeProvider>
         </AnalyticsProvider>
       </NextIntlClientProvider>
