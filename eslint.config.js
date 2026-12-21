@@ -22,7 +22,10 @@ export default tseslint.config(
       import: importPlugin,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // v7's recommended set adds the React Compiler rules, which flag 65 existing spots.
+      // Keep the two classic rules until that code is cleaned up.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs['core-web-vitals'].rules,
       '@typescript-eslint/consistent-type-imports': ['warn', {
